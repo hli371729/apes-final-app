@@ -20,6 +20,17 @@ disabled on plain HTTP, with localhost the only exception.
 
 It then launches full-screen with no browser chrome, and works with no signal.
 
+## Getting around
+
+Swipe left or right anywhere on the card, or use the arrows in the bottom bar. Tap the
+question counter at the top left to open a grid of all 36 questions — right, wrong, flagged,
+and not-yet-done are colour-coded, and tapping any cell jumps straight there. The same sheet
+has direct jumps to either FRQ or the results, plus **Reset everything** (two taps, so it
+can't be triggered by accident).
+
+Answered a question by mistake? **Clear this answer** at the bottom of the explanation
+unlocks it again.
+
 ## How "teach me this" works
 
 Tapping it flags the question and opens the iOS share sheet with a prepared prompt — pick the
