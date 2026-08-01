@@ -23,7 +23,9 @@
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   --top:calc(env(safe-area-inset-top) + 54px);
-  --bot:calc(env(safe-area-inset-bottom) + 76px);
+  /* Fallback only. The dock's real height varies (the teach label wraps on
+     narrow screens), so JS measures it and overwrites --bot at runtime. */
+  --bot:calc(env(safe-area-inset-bottom) + 108px);
 }
 @media (prefers-color-scheme:dark){
   :root{
@@ -64,6 +66,12 @@ body{
   border-bottom:1px solid var(--rule);
 }
 .bar-row{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+#pos{
+  background:none;border:1px solid var(--rule);border-radius:7px;padding:5px 9px;
+  font:inherit;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;
+}
+#pos:active{background:var(--surface-2)}
+#pos::after{content:" \25BE";color:var(--faint)}
 .bar-row .sc{margin-left:auto;color:var(--accent)}
 .bar-row .fl{color:var(--ember)}
 .track{display:flex;gap:2px;margin-top:8px}
@@ -108,6 +116,11 @@ body{
 }
 .why b{color:var(--ink);font-weight:600}
 .why .src{display:block;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--faint);word-break:break-word}
+.undo{
+  margin-top:12px;background:none;border:none;padding:6px 0;cursor:pointer;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ember);text-decoration:underline;text-underline-offset:3px;
+}
 .hidden{display:none}
 
 /* ---------- FRQ ---------- */
@@ -191,8 +204,8 @@ textarea:focus{outline:none;border-color:var(--accent)}
   opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s;
 }
 #toast.show{opacity:1;transform:none}
-#sheet{position:fixed;inset:0;z-index:70;background:rgba(15,20,22,.6);display:none;align-items:flex-end}
-#sheet.show{display:flex}
+#sheet,#jump{position:fixed;inset:0;z-index:70;background:rgba(15,20,22,.6);display:none;align-items:flex-end}
+#sheet.show,#jump.show{display:flex}
 .sheet-in{
   background:var(--paper);width:100%;border-radius:16px 16px 0 0;
   padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:86vh;overflow:auto;
@@ -201,6 +214,26 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .sheet-in p{color:var(--muted);font-size:14.5px;margin:0 0 13px}
 .sheet-in textarea{min-height:38vh;font-family:var(--mono);font-size:12.5px}
 
+/* question grid inside the jump sheet */
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:6px}
+.cell{
+  aspect-ratio:1;border-radius:9px;border:1.5px solid var(--rule);background:var(--surface);
+  font-family:var(--mono);font-size:13px;color:var(--muted);cursor:pointer;
+  display:grid;place-items:center;font-variant-numeric:tabular-nums;position:relative;
+}
+.cell.ok{background:var(--correct-soft);border-color:var(--correct);color:var(--correct)}
+.cell.no{background:var(--wrong-soft);border-color:var(--wrong);color:var(--wrong)}
+.cell.here{outline:2px solid var(--ink);outline-offset:2px}
+.cell.flag::after{
+  content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;
+  border-radius:50%;background:var(--ember);
+}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px;font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.jump-frq{display:flex;gap:8px;margin-bottom:4px}
+.jump-frq .btn{margin-top:0;flex:1;font-size:11px;padding:13px 6px}
+.btn.danger{color:var(--wrong);border-color:var(--wrong)}
+
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 </style>
 </head>
@@ -208,7 +241,7 @@ textarea:focus{outline:none;border-color:var(--accent)}
 
 <div class="bar">
   <div class="bar-row">
-    <span id="pos">01/36</span>
+    <button id="pos" aria-haspopup="dialog">01/36</button>
     <span class="fl" id="flagn"></span>
     <span class="sc" id="score"></span>
   </div>
@@ -231,6 +264,26 @@ textarea:focus{outline:none;border-color:var(--accent)}
     <p>Tap and hold the text below, then Select All &#8594; Copy.</p>
     <textarea id="sheet-txt" readonly></textarea>
     <button class="btn" id="sheet-close">Done</button>
+  </div>
+</div>
+
+<div id="jump" role="dialog" aria-modal="true" aria-label="Jump to question">
+  <div class="sheet-in">
+    <h3>Jump to a question</h3>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:var(--correct)"></i>right</span>
+      <span><i style="background:var(--wrong)"></i>wrong</span>
+      <span><i style="background:var(--ember)"></i>flagged</span>
+      <span><i style="background:var(--rule)"></i>not done</span>
+    </div>
+    <div class="jump-frq">
+      <button class="btn" data-jump="36">FRQ 1</button>
+      <button class="btn" data-jump="37">FRQ 2</button>
+      <button class="btn" data-jump="38">Results</button>
+    </div>
+    <button class="btn danger" id="reset">Reset everything</button>
+    <button class="btn" id="jump-close">Close</button>
   </div>
 </div>
 
@@ -365,7 +418,9 @@ function qView(q){
     '<ul class="opts">'+q.o.map(function(o,i){
       return '<li><button class="opt" data-i="'+i+'"><span class="ltr">'+LTR[i]+'</span><span>'+o+'</span></button></li>';
     }).join("")+'</ul>'+
-    '<div class="why hidden"><b>'+LTR[q.a]+'.</b> '+q.why+'<span class="src">Your notes: '+q.note+'.md</span></div>';
+    '<div class="why hidden"><b>'+LTR[q.a]+'.</b> '+q.why+
+      '<span class="src">Your notes: '+q.note+'.md</span>'+
+      '<button class="undo">Clear this answer</button></div>';
 
   var opts=w.querySelectorAll(".opt");
   function paint(){
@@ -386,6 +441,10 @@ function qView(q){
       if(navigator.vibrate)navigator.vibrate(state.picks[q.n]===q.a?12:[9,45,9]);
     });
   }
+  // a fat-fingered tap shouldn't lock the question for good
+  w.querySelector(".undo").addEventListener("click",function(){
+    delete state.picks[q.n];save();paint();bar();
+  });
   paint();
   return w;
 }
@@ -474,6 +533,7 @@ function dock(){
     teachBtn.classList.toggle("on",!!state.flags[q.n]);
     teachBtn.textContent=state.flags[q.n]?"Flagged — send it again":"I have no idea — teach me this";
   } else teachBtn.style.display="none";
+  fitDock();   // the label wraps to two lines, so the dock changes height
 }
 teachBtn.onclick=function(){
   if(idx>=NQ)return;
@@ -490,20 +550,29 @@ function go(d){
 document.getElementById("prev").onclick=function(){go(-1);};
 document.getElementById("next").onclick=function(){go(1);};
 
-/* ---------- swipe ---------- */
-var sx=0,sy=0,tracking=false;
+/* ---------- swipe ----------
+   Swipe must work anywhere on the card. The options cover up to ~45% of a
+   phone screen, so excluding them made the page feel stuck. A tap and a swipe
+   are told apart by distance instead, and a real swipe swallows the click it
+   would otherwise deliver to whatever was under the finger. */
+var sx=0,sy=0,tracking=false,swiped=false;
 stage.addEventListener("touchstart",function(e){
   if(e.touches.length!==1)return;
-  var t=e.target;
-  if(t.closest("textarea")||t.closest(".opt"))return;
-  sx=e.touches[0].clientX;sy=e.touches[0].clientY;tracking=true;
+  if(e.target.closest("textarea"))return;
+  sx=e.touches[0].clientX;sy=e.touches[0].clientY;tracking=true;swiped=false;
 },{passive:true});
 stage.addEventListener("touchend",function(e){
   if(!tracking)return;tracking=false;
   var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
   if(Math.abs(dx)<58||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  swiped=true;
+  setTimeout(function(){swiped=false;},400);
   go(dx<0?1:-1);
 },{passive:true});
+stage.addEventListener("click",function(e){
+  if(!swiped)return;
+  e.preventDefault();e.stopPropagation();
+},true);
 
 document.addEventListener("keydown",function(e){
   if(e.target.tagName==="TEXTAREA")return;
@@ -511,8 +580,63 @@ document.addEventListener("keydown",function(e){
   if(e.key==="ArrowLeft")go(-1);
 });
 
+/* ---------- jump sheet + reset ---------- */
+var jumpEl=document.getElementById("jump"), gridEl=document.getElementById("grid");
+var resetBtn=document.getElementById("reset"), armed=false, armTimer=null;
+
+function openJump(){
+  gridEl.innerHTML=DATA.qs.map(function(q,i){
+    var p=state.picks[q.n], cls="cell";
+    if(p!=null)cls+=p===q.a?" ok":" no";
+    if(state.flags[q.n])cls+=" flag";
+    if(i===idx)cls+=" here";
+    return '<button class="'+cls+'" data-jump="'+i+'">'+q.n+'</button>';
+  }).join("");
+  disarm();
+  jumpEl.classList.add("show");
+}
+function closeJump(){jumpEl.classList.remove("show");disarm();}
+function disarm(){
+  armed=false;clearTimeout(armTimer);
+  resetBtn.textContent="Reset everything";
+  resetBtn.classList.add("danger");
+}
+document.getElementById("pos").onclick=openJump;
+document.getElementById("jump-close").onclick=closeJump;
+jumpEl.addEventListener("click",function(e){
+  if(e.target===jumpEl){closeJump();return;}
+  var j=e.target.closest("[data-jump]");
+  if(!j)return;
+  idx=+j.dataset.jump;dir=1;closeJump();render();
+});
+resetBtn.onclick=function(){
+  if(!armed){
+    armed=true;
+    resetBtn.textContent="Tap again to erase everything";
+    armTimer=setTimeout(disarm,4000);
+    return;
+  }
+  state={picks:{},flags:{},frq:{},idx:0};idx=0;dir=1;
+  save();closeJump();render();flash("Cleared - starting over");
+};
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){closeJump();document.getElementById("sheet").classList.remove("show");}
+});
+
+/* The dock's height changes with the teach label wrapping, so measure it
+   rather than guessing - otherwise the last line of the explanation is
+   trapped underneath it with no way to scroll further. */
+var dockEl=document.querySelector(".dock");
+function fitDock(){
+  var h=Math.ceil(dockEl.getBoundingClientRect().height);
+  document.documentElement.style.setProperty("--bot",(h+26)+"px");
+}
+window.addEventListener("resize",fitDock);
+window.addEventListener("orientationchange",fitDock);
+
 if(idx>LAST||idx<0)idx=0;
 render();
+fitDock();
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
