@@ -1,0 +1,16 @@
+{
+  "name": "APES Semester 1 Final",
+  "short_name": "APES Final",
+  "description": "AP Environmental Science Semester 1 final practice: 36 multiple-choice questions and 2 free-response questions, with a teach-me handoff to Claude.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1416",
+  "theme_color": "#0F1416",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<title>APES Final</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F1416" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EDEFEA" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="APES Final">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --ink:#0F1416; --paper:#EDEFEA; --surface:#F6F7F3; --surface-2:#E3E6DF; --rule:#C9CEC4;
+  --muted:#5C6660; --faint:#8B948C; --accent:#16585E; --accent-soft:#DCE7E6;
+  --ember:#C0561F; --ember-soft:#F6E3D6; --correct:#2E6B4A; --correct-soft:#DDEADF;
+  --wrong:#93302B; --wrong-soft:#F2DEDB; --on-ember:#FFFFFF;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --top:calc(env(safe-area-inset-top) + 54px);
+  --bot:calc(env(safe-area-inset-bottom) + 76px);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ink:#E8EBE5; --paper:#0E1214; --surface:#151B1D; --surface-2:#1E2629; --rule:#2C3639;
+    --muted:#9AA49E; --faint:#6C7873; --accent:#5EACAF; --accent-soft:#16292C;
+    --ember:#E2854E; --ember-soft:#2B1B11; --correct:#77B893; --correct-soft:#16241C;
+    --wrong:#DC8781; --wrong-soft:#2A1615; --on-ember:#0E1214;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E8EBE5; --paper:#0E1214; --surface:#151B1D; --surface-2:#1E2629; --rule:#2C3639;
+  --muted:#9AA49E; --faint:#6C7873; --accent:#5EACAF; --accent-soft:#16292C;
+  --ember:#E2854E; --ember-soft:#2B1B11; --correct:#77B893; --correct-soft:#16241C;
+  --wrong:#DC8781; --wrong-soft:#2A1615; --on-ember:#0E1214;
+}
+:root[data-theme="light"]{
+  --ink:#0F1416; --paper:#EDEFEA; --surface:#F6F7F3; --surface-2:#E3E6DF; --rule:#C9CEC4;
+  --muted:#5C6660; --faint:#8B948C; --accent:#16585E; --accent-soft:#DCE7E6;
+  --ember:#C0561F; --ember-soft:#F6E3D6; --correct:#2E6B4A; --correct-soft:#DDEADF;
+  --wrong:#93302B; --wrong-soft:#F2DEDB; --on-ember:#FFFFFF;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:17px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+}
+
+/* ---------- top bar ---------- */
+.bar{
+  position:fixed;top:0;left:0;right:0;z-index:30;
+  padding:calc(env(safe-area-inset-top) + 9px) 16px 9px;
+  background:color-mix(in srgb,var(--paper) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+  border-bottom:1px solid var(--rule);
+}
+.bar-row{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+.bar-row .sc{margin-left:auto;color:var(--accent)}
+.bar-row .fl{color:var(--ember)}
+.track{display:flex;gap:2px;margin-top:8px}
+.seg{flex:var(--w,1);height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
+.seg i{display:block;height:100%;width:var(--f,0%);background:var(--accent);transition:width .35s cubic-bezier(.2,.7,.3,1)}
+.seg.full i{background:var(--correct)}
+
+/* ---------- stage ---------- */
+.stage{padding:var(--top) 0 var(--bot);min-height:100%}
+.card{padding:22px 18px 8px;animation:in .26s ease both}
+@keyframes in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.card.back{animation:inb .26s ease both}
+@keyframes inb{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+.unit{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);margin:0 0 14px}
+.stem{font-family:var(--serif);font-size:22px;line-height:1.38;margin:0 0 20px;text-wrap:pretty}
+
+.opts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:58px;
+  font-family:var(--sans);font-size:16px;line-height:1.4;color:var(--ink);
+  background:var(--surface);border:1.5px solid var(--rule);border-radius:11px;
+  padding:15px 15px;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .1s;
+  -webkit-user-select:none;user-select:none;
+}
+.opt:active:not(:disabled){transform:scale(.985)}
+.opt:disabled{cursor:default}
+.opt .ltr{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--faint);flex:none;padding-top:2px;width:15px}
+.opt.right{background:var(--correct-soft);border-color:var(--correct)}
+.opt.right .ltr{color:var(--correct)}
+.opt.mistake{background:var(--wrong-soft);border-color:var(--wrong)}
+.opt.mistake .ltr{color:var(--wrong)}
+.opt.dim{opacity:.45}
+
+.why{
+  margin-top:18px;padding:15px 16px;border-radius:11px;
+  background:var(--surface);border-left:3px solid var(--accent);
+  font-size:15.5px;line-height:1.55;color:var(--muted);
+  -webkit-user-select:text;user-select:text;animation:in .3s ease both;
+}
+.why b{color:var(--ink);font-weight:600}
+.why .src{display:block;margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--faint);word-break:break-word}
+.hidden{display:none}
+
+/* ---------- FRQ ---------- */
+.frq-kind{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.frq-title{font-family:var(--serif);font-size:24px;line-height:1.2;margin:0 0 14px;font-weight:600}
+.disc{
+  width:100%;text-align:left;background:var(--surface);border:1px solid var(--rule);
+  border-radius:11px;padding:13px 15px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;cursor:pointer;
+}
+.scenario{font-family:var(--serif);font-size:17px;line-height:1.55;color:var(--muted);margin:0 0 18px}
+.scenario strong{color:var(--ink)}
+.parts{margin:0 0 18px;padding-left:20px;display:flex;flex-direction:column;gap:11px;font-size:16px}
+.parts li::marker{font-family:var(--mono);font-size:13px;color:var(--faint)}
+textarea{
+  width:100%;min-height:220px;resize:vertical;font-family:var(--serif);font-size:17px;
+  line-height:1.55;color:var(--ink);background:var(--surface);border:1.5px solid var(--rule);
+  border-radius:11px;padding:14px;
+}
+textarea:focus{outline:none;border-color:var(--accent)}
+.rubric{margin-top:16px;padding:15px 16px;border-radius:11px;background:var(--surface);border-left:3px solid var(--correct);font-size:15.5px;line-height:1.55;color:var(--muted)}
+.rubric p{margin:0 0 11px}.rubric p:last-child{margin:0}
+.rubric b{color:var(--ink)}
+
+/* ---------- results ---------- */
+.big{font-family:var(--mono);font-size:64px;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.big small{font-size:20px;color:var(--faint)}
+.rlabel{font-family:var(--mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);margin-bottom:24px}
+.urow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule);font-size:15.5px}
+.urow .nm{flex:1;font-family:var(--serif);line-height:1.3}
+.urow .nm em{
+  display:block;font-family:var(--mono);font-style:normal;font-size:11px;
+  letter-spacing:.06em;color:var(--faint);margin-top:3px;
+}
+.urow .vl{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.urow .pill{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:20px;min-width:52px;text-align:center}
+.pill.ok{background:var(--correct-soft);color:var(--correct)}
+.pill.mid{background:var(--ember-soft);color:var(--ember)}
+.pill.bad{background:var(--wrong-soft);color:var(--wrong)}
+.pill.none{background:var(--surface-2);color:var(--faint)}
+
+.btn{
+  display:block;width:100%;font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;
+  text-transform:uppercase;padding:16px;border-radius:11px;border:1.5px solid var(--rule);
+  background:var(--surface);color:var(--ink);cursor:pointer;margin-top:11px;
+}
+.btn:active{transform:scale(.99)}
+.btn.ember{border-color:var(--ember);color:var(--ember);background:transparent}
+.btn.solid{background:var(--ember);border-color:var(--ember);color:var(--on-ember)}
+
+/* ---------- bottom bar ---------- */
+.dock{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:9px;align-items:center;
+  justify-content:space-between;
+  padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);
+  background:color-mix(in srgb,var(--paper) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+  border-top:1px solid var(--rule);
+}
+.nav{
+  flex:none;width:52px;height:52px;border-radius:11px;border:1.5px solid var(--rule);
+  background:var(--surface);color:var(--ink);font-size:19px;cursor:pointer;
+  display:grid;place-items:center;
+}
+.nav:disabled{opacity:.32}
+.nav:active:not(:disabled){transform:scale(.95)}
+.teach{
+  flex:1;height:52px;border-radius:11px;border:1.5px dashed var(--ember);
+  background:transparent;color:var(--ember);cursor:pointer;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;
+  display:grid;place-items:center;padding:0 8px;line-height:1.25;
+}
+.teach.on{background:var(--ember);color:var(--on-ember);border-style:solid}
+.teach:active{transform:scale(.98)}
+
+/* ---------- toast + sheet ---------- */
+#toast{
+  position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 88px);z-index:60;
+  background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12.5px;
+  padding:14px 16px;border-radius:11px;text-align:center;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .25s,transform .25s;
+}
+#toast.show{opacity:1;transform:none}
+#sheet{position:fixed;inset:0;z-index:70;background:rgba(15,20,22,.6);display:none;align-items:flex-end}
+#sheet.show{display:flex}
+.sheet-in{
+  background:var(--paper);width:100%;border-radius:16px 16px 0 0;
+  padding:20px 18px calc(env(safe-area-inset-bottom) + 20px);max-height:86vh;overflow:auto;
+}
+.sheet-in h3{font-family:var(--serif);font-size:20px;margin:0 0 6px}
+.sheet-in p{color:var(--muted);font-size:14.5px;margin:0 0 13px}
+.sheet-in textarea{min-height:38vh;font-family:var(--mono);font-size:12.5px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-row">
+    <span id="pos">01/36</span>
+    <span class="fl" id="flagn"></span>
+    <span class="sc" id="score"></span>
+  </div>
+  <div class="track" id="track"></div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<div class="dock">
+  <button class="nav" id="prev" aria-label="Previous question">&#8592;</button>
+  <button class="teach" id="teach">I have no idea &#8212; teach me this</button>
+  <button class="nav" id="next" aria-label="Next question">&#8594;</button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Copy prompt">
+  <div class="sheet-in">
+    <h3>Copy this, paste it to Claude</h3>
+    <p>Tap and hold the text below, then Select All &#8594; Copy.</p>
+    <textarea id="sheet-txt" readonly></textarea>
+    <button class="btn" id="sheet-close">Done</button>
+  </div>
+</div>
+
+<script type="application/json" id="data">
+{"units":[{"u":1,"t":"The Living World: Ecosystems","secs":"1–5","from":1,"to":10},{"u":2,"t":"The Living World: Biodiversity","secs":"6–7","from":11,"to":14},{"u":3,"t":"Populations","secs":"8–9","from":15,"to":18},{"u":4,"t":"Earth’s Systems & Resources","secs":"10–11","from":19,"to":22},{"u":5,"t":"Biodiversity of Species","secs":"12–18","from":23,"to":36}],"qs":[{"n":1,"u":1,"sec":"Section 1 — Introduction to Ecosystems","stem":"A research team surveys a salt marsh, recording the number of ribbed mussels, the density of cordgrass, water salinity, and sediment pH. Which level of ecological organization is the team studying?","o":["Ecosystem","Population","Community","Biome"],"a":0,"why":"The survey records both biotic components (mussels, cordgrass) and abiotic ones (salinity, pH). Biotic + abiotic together = <b>ecosystem</b>; a community is biotic only.","note":"Components and Services of Ecosystems"},{"n":2,"u":1,"sec":"Section 1 — Introduction to Ecosystems","stem":"Two warbler species feed in the same spruce trees, but one forages in the upper canopy while the other feeds on the lower branches. This arrangement is best described as","o":["commensalism","competitive exclusion","resource partitioning","mutualism"],"a":2,"why":"Two species cannot occupy an identical niche indefinitely (competitive exclusion), so they divide the resource instead — here, by foraging height. Competitive exclusion would mean one species had eliminated the other.","note":"Species Interactions in Ecosystems"},{"n":3,"u":1,"sec":"Section 2 — Terrestrial Biomes","stem":"Which statement best explains why maps of terrestrial biomes show blended, irregular borders rather than sharp lines?","o":["Satellite imagery is too coarse to resolve vegetation boundaries precisely.","Biome boundaries follow political borders, which shift over time.","Soil type, rather than climate, determines where each biome occurs.","Biomes grade into one another through ecotones and contain microclimates."],"a":3,"why":"Biomes blend through <b>ecotones</b> and contain <b>microclimates</b> rather than occupying neatly bordered, uniform areas.","note":"Desert and Grassland Biomes- Biogeography and Adaptation"},{"n":4,"u":1,"sec":"Section 2 — Terrestrial Biomes","stem":"The forest floor of a boreal forest (taiga) is largely bare of undergrowth chiefly because","o":["frequent crown fires clear ground vegetation each summer","cold temperatures, waxy conifer needles, and acidic soil slow decomposition","nutrients are stored in living biomass rather than in soil, as in the tropics","dense herbivore populations graze the understory down to bare ground"],"a":1,"why":"Cold, waxy needles, and acidic soil together keep decomposition slow and the forest floor bare. The option about nutrients stored in living biomass describes <b>tropical rainforest</b>, not taiga — a common swap.","note":"Forest, Mountain, and Anthropogenic Biomes"},{"n":5,"u":1,"sec":"Section 3 — Aquatic Biomes","stem":"Estuaries are among the most productive ecosystems on Earth and are called the “nurseries of the sea” because they","o":["have the highest salinity of any marine zone, which excludes most predators","lie below the photic zone, shielding juvenile organisms from UV radiation","are dominated by chemosynthetic producers rather than photosynthetic ones","are nutrient-rich brackish ecotones that provide sheltered habitat for juveniles"],"a":3,"why":"Estuaries are <b>brackish ecotones</b> — highly productive and sheltered, which is exactly why juveniles use them. Their salinity is intermediate, not the highest, which rules out the high-salinity option.","note":"Marine Life Zones (Saltwater Aquatic Life Zones)"},{"n":6,"u":1,"sec":"Section 3 — Aquatic Biomes","stem":"Dissolved oxygen concentration in the open ocean generally decreases with depth. The primary reason is that at depth there is","o":["no photosynthesis, no contact with the atmosphere, and limited downwelling","colder water, which holds less dissolved oxygen than warm surface water","higher pressure, which forces dissolved oxygen out of solution","a higher density of organisms with elevated metabolic rates"],"a":0,"why":"This is the classic trap. Cold water holds <b>more</b> dissolved oxygen, so the cold-water option is exactly backwards. Oxygen falls with depth because there is no photosynthesis, no atmospheric contact, and limited downwelling.","note":"Aquatic Biomes- Characteristics, Organisms, and Limiting Factors"},{"n":7,"u":1,"sec":"Section 4 — Biogeochemical Cycles","stem":"Atmospheric nitrogen gas (N₂) is unavailable to most producers until it is","o":["oxidized to nitrate by lightning alone","converted to N₂O by denitrifying bacteria","fixed into ammonia by bacteria","dissolved directly into soil water and absorbed by roots"],"a":2,"why":"Nitrogen gas must be <b>fixed into ammonia by bacteria</b> before life can use it. Lightning fixes a small amount but is not the main route, and denitrification runs the opposite direction.","note":"Biogeochemical Cycles of Ecosystems"},{"n":8,"u":1,"sec":"Section 4 — Biogeochemical Cycles","stem":"Which statement correctly distinguishes the phosphorus cycle from the carbon and nitrogen cycles?","o":["Phosphorus cycles faster because it is a gas at ambient temperatures.","Phosphorus has no significant gaseous reservoir and moves mainly through rock and sediment.","Phosphorus is not a limiting nutrient for aquatic producers.","Phosphorus must be bacterially fixed before producers can take it up."],"a":1,"why":"Phosphorus and sulfur move mainly through <b>rock and sediment</b>; phosphorus has no meaningful gaseous phase. It <em>is</em> a limiting producer nutrient, and it needs no bacterial fixation — both of those distractors are false.","note":"Biogeochemical Cycles of Ecosystems"},{"n":9,"u":1,"sec":"Section 5 — Energy Flow in Ecosystems","stem":"Producers in a grassland capture 20,000 kcal/m²/yr. Applying the rule of 10, approximately how much of that energy is available to secondary consumers?","o":["200 kcal/m²/yr","2,000 kcal/m²/yr","20 kcal/m²/yr","18,000 kcal/m²/yr"],"a":0,"why":"Producers 20,000 → primary consumers 2,000 → <b>secondary consumers 200</b>. Two transfers, so two factors of ten. Choosing 2,000 means you stopped one level early — the most common error on this question type.","note":"Food Webs and Energy Flow"},{"n":10,"u":1,"sec":"Section 5 — Energy Flow in Ecosystems","stem":"Which statement best applies the second law of thermodynamics to energy flow in a food chain?","o":["The total quantity of energy decreases at each trophic level, violating conservation of energy.","Energy becomes more concentrated and more useful at higher trophic levels.","Decomposers return energy to producers, closing the ecosystem’s energy loop.","Energy quantity is conserved, but energy quality degrades as heat is lost at each transfer."],"a":3,"why":"The first law governs <b>quantity</b> (conserved); the second governs <b>quality</b> (degrades to low-quality heat). Energy flows one way and is never recycled, which rules out the decomposer option.","note":"The Laws of Thermodynamics and Their Environmental Applications"},{"n":11,"u":2,"sec":"Section 6 — Biodiversity & Ecosystems","stem":"A cheetah population passes through a severe bottleneck and, over many generations, rebounds to its original size. Compared with the pre-bottleneck population, the recovered population will most likely have","o":["greater genetic diversity, because rapid reproduction generates new alleles","the same genetic diversity, because population size has been restored","reduced genetic diversity and a diminished ability to adapt to a novel disease","higher functional redundancy across trophic levels"],"a":2,"why":"A bottleneck <b>permanently strips genetic variation</b> even after population size rebounds, leaving the population less able to adapt to new stressors like disease.","note":"Levels of Biodiversity and Ecosystem Services"},{"n":12,"u":2,"sec":"Section 6 — Biodiversity & Ecosystems","stem":"A coastal wetland removes excess nitrogen from water flowing through it before that water reaches the ocean. This is best classified as which category of ecosystem service?","o":["Provisioning","Regulating","Cultural","Supporting"],"a":1,"why":"<b>Regulating</b> services control a process — water purification, flood control, climate regulation. Provisioning = products; supporting = foundational processes like nutrient cycling and soil formation.","note":"Levels of Biodiversity and Ecosystem Services"},{"n":13,"u":2,"sec":"Section 7 — Disruptions & Adaptations","stem":"The single factor that distinguishes primary succession from secondary succession is whether","o":["soil is present at the start","pioneer species are present","the initiating disturbance was natural or human-caused","the climax community is forest or grassland"],"a":0,"why":"<b>Soil presence</b> is the sole distinguishing factor. Both types involve pioneer species; both can be natural or human-caused.","note":"Ecological Succession- From Bare Rock to Old-Growth Forest"},{"n":14,"u":2,"sec":"Section 7 — Disruptions & Adaptations","stem":"Ecologists monitor lichen abundance on tree trunks to track sulfur dioxide pollution in a region. In this role, lichens function as a(n)","o":["keystone species","foundation species","indicator species","invasive species"],"a":2,"why":"An <b>indicator species</b> is a living signal of ecosystem condition; lichens specifically indicate air quality and sulfur dioxide. A keystone species influences community <em>structure</em> — a different role.","note":"Keystone Species, Indicator Species, and Community Structure"},{"n":15,"u":3,"sec":"Section 8 — Population Biology Concepts","stem":"A late-summer hailstorm kills roughly 60% of a grasshopper population, and the death rate is the same in sparse and crowded fields. This is an example of","o":["a density-dependent limiting factor","top-down population control","logistic regulation near carrying capacity","a density-independent limiting factor"],"a":3,"why":"<b>Density-independent</b> factors — weather, disasters, pollution — strike regardless of crowding. Density-dependent factors (disease, predation, competition) intensify as density rises.","note":"Population Dynamics & Carrying Capacity"},{"n":16,"u":3,"sec":"Section 8 — Population Biology Concepts","stem":"A fish species releases thousands of eggs, provides no parental care, and experiences extremely high juvenile mortality. This species is best described as","o":["Type I survivorship, K-selected","Type III survivorship, r-selected","Type II survivorship, intermediate","Type I survivorship, r-selected"],"a":1,"why":"Many cheap offspring, no parental care, high juvenile mortality = <b>r-selected, Type III</b> (early loss). Type I is the K-selected pattern with parental care and survival into old age.","note":"Survivorship and the r-K Selection Spectrum"},{"n":17,"u":3,"sec":"Section 9 — Human Populations","stem":"A country’s population is growing at 2.0% per year. Its approximate doubling time is","o":["14 years","35 years","70 years","140 years"],"a":1,"why":"Doubling time = 70 ÷ growth rate = 70 ÷ 2.0 = <b>35 years</b>.","note":"Factors Affecting Human Population Size"},{"n":18,"u":3,"sec":"Section 9 — Human Populations","stem":"An age-structure diagram shows a very wide 0–14 cohort that narrows sharply through the older cohorts. Even if total fertility rate fell to replacement level today, this population would","o":["decline rapidly within a single generation","stabilize immediately at its current size","immediately experience a sharp rise in the elderly dependency ratio","continue to grow for decades because of population momentum"],"a":3,"why":"<b>Population momentum</b>: a large existing base of pre-reproductive individuals guarantees continued growth for decades. A falling growth rate does not mean a falling population.","note":"Population Age Structures and Demographic Change"},{"n":19,"u":4,"sec":"Section 10 — Earth’s Geology & Soil","stem":"Where an oceanic plate converges with a continental plate, the oceanic plate subducts because it is","o":["denser than continental crust","thinner and therefore structurally weaker","moving faster than the continental plate","composed of sedimentary rather than igneous rock"],"a":0,"why":"Oceanic plates always sink at convergent boundaries because oceanic crust is <b>denser</b> than continental crust.","note":"Geology- Earth's Structure and Internal Processes"},{"n":20,"u":4,"sec":"Section 10 — Earth’s Geology & Soil","stem":"Which soil horizon is correctly described?","o":["O horizon — mineral-rich topsoil in which most crop roots grow","E horizon — zone of accumulation where leached material is deposited","A horizon — topsoil of mixed mineral matter and humus","B horizon — unweathered parent bedrock"],"a":2,"why":"Order is <b>O</b> (organic litter) → <b>A</b> (topsoil, mineral + humus) → <b>E</b> (eluviated/leached) → <b>B</b> (subsoil, accumulation) → <b>C</b> (parent material) → <b>R</b> (bedrock). Two of the distractors swap the E and B horizon definitions.","note":"Soil- Characteristics, Formation, and Classification"},{"n":21,"u":4,"sec":"Section 11 — Weather & Climate","stem":"A single chlorine radical released from a CFC molecule can destroy more than 100,000 ozone molecules because the chlorine","o":["bonds permanently to one ozone molecule at a time","acts as a catalyst and is regenerated after each reaction","converts ozone to chlorine dioxide, which then absorbs UVB","is consumed in the reaction and must be resupplied from the troposphere"],"a":1,"why":"Chlorine acts <b>catalytically</b> — it is regenerated after destroying each ozone molecule, which is why one atom can destroy over 100,000. If it were consumed or permanently bound, it could only destroy one.","note":"Atmosphere and Ozone- Layers, the Ozone Cycle, and Ozone Depletion"},{"n":22,"u":4,"sec":"Section 11 — Weather & Climate","stem":"Which statement correctly describes global atmospheric circulation and its effect on the distribution of biomes?","o":["Air rises at the equator and near 60°, creating wet bands; air sinks near 30° and at the poles, creating dry bands.","Air rises at 30° and sinks at the equator, producing tropical deserts.","The Coriolis effect produces three circulation cells spanning the entire globe.","Rain shadows form on the windward side of a mountain range."],"a":0,"why":"Rising air at 0° and 60° produces <b>wet</b> bands; sinking air at 30° and the poles produces <b>dry</b> bands (the world’s deserts). There are three cells <em>per hemisphere</em>, not three globally; rain shadows form on the <em>leeward</em> side.","note":"Weather, Climate, and the Atmosphere"},{"n":23,"u":5,"sec":"Section 12 — Tragedy of the Commons","stem":"The structural feature that makes an open-access resource prone to collapse is that each user","o":["pays the full cost of their use but receives only a fraction of the benefit","is legally prohibited from restricting other users","has perfect information about the condition of the resource","receives the full benefit of additional use but bears only a fraction of the cost"],"a":3,"why":"Open access creates a trap where each person reaps the <b>full benefit</b> of overuse but pays only a <b>fraction of the cost</b> — so everyone overuses and the resource collapses.","note":"The -Myth- of the Tragedy of the Commons (AP® Environmental Science, Lesson 12.2)"},{"n":24,"u":5,"sec":"Section 12 — Tragedy of the Commons","stem":"Elinor Ostrom’s Nobel-winning research on common-pool resources demonstrated that","o":["only privatization reliably prevents resource collapse","only central government regulation reliably prevents resource collapse","self-organized local communities can sustainably manage shared resources under their own rules","the tragedy of the commons is inevitable wherever a resource is shared"],"a":2,"why":"Ostrom proved that self-organized communities are a real, durable <b>third option</b> alongside private ownership and government control — as at Alanya.","note":"The -Myth- of the Tragedy of the Commons (AP® Environmental Science, Lesson 12.2)"},{"n":25,"u":5,"sec":"Section 13 — Forests","stem":"Decades of suppressing every forest fire increases the risk of catastrophic crown fires primarily because suppression","o":["eliminates the fire-adapted species that would otherwise burn first","allows litter and understory fuel to accumulate","raises average forest temperature and lowers humidity","prevents seed release in serotinous conifers"],"a":1,"why":"Crown fires are fueled by <b>decades of unburned litter</b>. Surface fires are beneficial and prevent catastrophic crown fires — which is why prescribed burns are used.","note":"Forest Resources and Management in the United States"},{"n":26,"u":5,"sec":"Section 13 — Forests","stem":"Compared with clearcutting, strip cutting and selective cutting better protect forest ecosystem function mainly because they","o":["retain canopy cover and root structure that anchor soil and moderate stream temperature","remove a greater volume of high-value mature timber per hectare","eliminate the need for logging roads","convert old-growth stands to even-aged plantations more quickly"],"a":0,"why":"Selective and strip cutting preserve ecosystem function far better than clearcutting, which removes everything and exposes soil. Retained canopy shades the stream; retained roots hold soil.","note":"Managing and Sustaining Forests"},{"n":27,"u":5,"sec":"Section 14 — Agriculture & Irrigation","stem":"Prolonged flood irrigation of cropland in an arid region most directly causes","o":["soil acidification and aluminum toxicity","increased infiltration and aquifer recharge with no significant drawback","waterlogging and salinization","loss of clay content and an increased sand fraction"],"a":2,"why":"Over-irrigation <b>waterlogs</b> crops and causes <b>salinization</b>, which affects about 20% of croplands. Drip irrigation prevents both.","note":"Agricultural Practices, Soil Damage, and Irrigation"},{"n":28,"u":5,"sec":"Section 14 — Agriculture & Irrigation","stem":"Which set of practices best characterizes the Green Revolution?","o":["Polyculture, no-till planting, organic fertilizer, and long fallow periods","Gene splicing to insert Bt genes into corn and cotton","Community seed banks paired with reduced chemical inputs","High-yield monocultures, synthetic fertilizers and pesticides, irrigation, and mechanization"],"a":3,"why":"The Green Revolution raised yields through monocultures, agrochemicals, multiple cropping, irrigation, and heavy machinery. The gene-splicing option describes the <b>Gene</b> Revolution.","note":"The Green and Gene Revolutions- Agriculture, Fertilizers, and GMOs"},{"n":29,"u":5,"sec":"Section 15 — Pest Control","stem":"Repeated application of a single insecticide produces a pest population that the chemical no longer kills. This outcome is best described as","o":["genetic drift","artificial selection","mutualism","bioaccumulation"],"a":1,"why":"Pesticide resistance is <b>artificial selection</b> in action: the chemical kills susceptible pests and selects the resistant survivors, who pass the trait on. Genetic drift is random, not selective.","note":"Evolution and Pest Management- Artificial Selection in Agriculture"},{"n":30,"u":5,"sec":"Section 15 — Pest Control","stem":"Under Integrated Pest Management, synthetic chemical pesticides are","o":["never applied under any circumstances","applied on a fixed calendar schedule to prevent outbreaks","replaced entirely by genetically engineered crop varieties","used as a last resort once damage approaches an economic threshold"],"a":3,"why":"IPM minimizes damage to an <b>economic threshold</b> by combining biological and cultural controls, treating chemicals as a <b>last resort</b> — not as a prohibition, and not as a calendar routine.","note":"Pesticides- Problems, Regulations, and Sustainable Alternatives"},{"n":31,"u":5,"sec":"Section 16 — Meat Production & Overfishing","stem":"Which sequence correctly orders the degradation of overstocked rangeland?","o":["Overgrazing → vegetation loss → soil erosion → desertification","Desertification → soil erosion → vegetation loss → overgrazing","Soil erosion → overgrazing → desertification → vegetation loss","Vegetation loss → desertification → overgrazing → soil erosion"],"a":0,"why":"The sequence is <b>overgrazing → vegetation loss → soil erosion → desertification</b>, and once true desertification sets in it is extremely hard to reverse.","note":"Meat Production Methods, Overgrazing, and Desertification"},{"n":32,"u":5,"sec":"Section 16 — Meat Production & Overfishing","stem":"Which is a significant environmental drawback of net-pen aquaculture?","o":["It yields less protein per unit of feed than beef production does.","It consumes more fuel per kilogram of protein than wild-capture fishing.","It generates nutrient pollution, escapee interbreeding with wild stocks, and disease transfer.","It removes large volumes of bycatch species from surrounding waters."],"a":2,"why":"Aquaculture’s three signature harms are <b>nutrient pollution, genetic disruption from escapees, and disease/parasite spread</b>. Its appeal is high efficiency per unit of feed, area, and fuel — which is why both efficiency claims are wrong. Bycatch is a wild-capture problem.","note":"Aquaculture (Lesson 16.3)"},{"n":33,"u":5,"sec":"Section 17 — Mining","stem":"The terms overburden and spoils are associated with","o":["subsurface mining","surface mining","smelting","cyanide heap leaching"],"a":1,"why":"<b>Surface mining</b> strips away overburden, creating spoils. Subsurface mining tunnels to deep deposits instead.","note":"The Environmental Effects of Extracting Minerals"},{"n":34,"u":5,"sec":"Section 17 — Mining","stem":"A mineral resource is considered economically depleted when","o":["roughly 80% has been extracted and recovering the rest costs more than it is worth","the last physical ton of ore has been removed from the deposit","recycling supplies more of the metal than mining does","the ore grade rises above the cutoff grade"],"a":0,"why":"Resources become <b>economically depleted before they are physically gone</b> — conventionally at about 80% extraction, when further recovery costs more than the material is worth.","note":"The Environmental Effects of Extracting Minerals"},{"n":35,"u":5,"sec":"Section 18 — Ecological Footprint & Sustainability","stem":"Replacing forest with impervious pavement across a watershed most directly causes","o":["increased infiltration and reduced peak stream flow","decreased stream temperature because buildings shade the channel","increased evapotranspiration from the watershed as a whole","increased surface runoff, higher flood peaks, and reduced aquifer recharge"],"a":3,"why":"Impervious surfaces <b>block infiltration</b>, which both intensifies surface flooding and starves aquifers of recharge.","note":"Urbanization and Its Environmental Effects"},{"n":36,"u":5,"sec":"Section 18 — Ecological Footprint & Sustainability","stem":"A fishing community harvests 500 metric tons of fish per year from a stock that regenerates 400 metric tons per year. This harvest","o":["is exactly at sustainable yield","is below sustainable yield and allows the stock to grow","exceeds sustainable yield and will draw down the stock","cannot be evaluated without converting the harvest to global hectares"],"a":2,"why":"<b>Sustainable yield</b> is the harvest rate that matches natural regeneration. Harvesting 500 against regeneration of 400 exceeds it and draws down the stock.","note":"Ecological Footprints and Sustainability"}],"frqs":[{"id":"frq1","kind":"Analyze an environmental problem and propose a solution, doing calculations","title":"FRQ 1 — Population Growth and Irrigated Agriculture","scenario":"The nation of <strong>Rivara</strong> has a population of 40 million in 2026. Its crude birth rate is <strong>32 per 1,000</strong> and its crude death rate is <strong>12 per 1,000</strong>. Total fertility rate is <strong>4.1</strong>, and 42% of the population is under age 15. Death rates have fallen sharply over the past 30 years following the construction of municipal water treatment and the arrival of childhood vaccination programs; birth rates have declined only slightly.<br><br>Roughly 70% of Rivara’s cropland is irrigated using unlined canals and <strong>flood irrigation</strong>. Farmers report that yields on the oldest irrigated fields have declined over the past decade despite increasing fertilizer application, and white crusts are visible on the soil surface after dry spells.","parts":["Calculate the annual percent rate of natural increase for Rivara. Show your work. <em>(2 points)</em>","Using the rule of 70, calculate Rivara’s doubling time, and state the year the population would reach 80 million if this rate continues. Show your work. <em>(2 points)</em>","Identify the stage of the demographic transition Rivara currently occupies, and justify your answer with <strong>two</strong> pieces of evidence from the scenario. <em>(2 points)</em>","Describe <strong>two</strong> environmental problems caused by Rivara’s flood irrigation, and explain how <strong>one</strong> of them accounts for the declining yields. <em>(2 points)</em>","Propose <strong>one</strong> solution that would slow population growth and <strong>one</strong> solution to the irrigation problem. Justify each. <em>(2 points)</em>"],"rubric":"<p><b>(a) 2 pts —</b> 1 pt correct setup (32 − 12) ÷ 1,000 × 100; 1 pt answer <b>2.0% per year</b>.</p><p><b>(b) 2 pts —</b> 1 pt setup 70 ÷ 2.0; 1 pt <b>35 years</b>, reaching 80 million in <b>2061</b>.</p><p><b>(c) 2 pts —</b> 1 pt identifies <b>Stage 2</b>; 1 pt two pieces of evidence — sharply fallen death rate with high birth rate; the 32 vs 12 gap; TFR 4.1 far above 2.1 replacement; 42% under 15; sanitation and vaccination as the classic Stage 2 driver.</p><p><b>(d) 2 pts —</b> 1 pt two problems from salinization, waterlogging, aquifer depletion, nutrient runoff, evaporative loss from unlined canals; 1 pt mechanism for the yield decline — irrigation water carries dissolved salts, evaporation leaves them behind (the white crusts), and accumulated salt lowers soil water potential so roots cannot take up water. Waterlogging earns it differently: a rising water table excludes oxygen and suffocates roots.</p><p><b>(e) 2 pts —</b> 1 pt population solution <em>with justification</em> (family planning access, education and empowerment of women, reducing infant mortality, delaying marriage and first birth); 1 pt irrigation solution <em>with justification</em> (drip or LEPA irrigation, lining canals, subsurface drainage, controlled leaching, salt-tolerant crops). No credit for a solution stated without justification.</p>"},{"id":"frq2","kind":"Design an investigation","title":"FRQ 2 — Clearcutting and a Salmon Stream","scenario":"A timber company holds a permit to clearcut a <strong>50-hectare</strong> parcel of second-growth conifer forest. The parcel borders <strong>Coho Creek</strong>, a cold, gravel-bottomed stream where coho salmon spawn by burying their eggs in the streambed gravel. The company states that because it will replant seedlings within two years, “the forest and the stream will be restored.”<br><br>A team of environmental scientists is asked to test the effect of the harvest on stream health before the permit is finalized. An adjacent, uncut 50-hectare parcel on the same creek is available to the team.","parts":["<strong>(i)</strong> Identify the independent variable. <strong>(ii)</strong> Identify one dependent variable indicating stream health, and describe how it would be measured. <em>(2 points)</em>","Describe the control for this investigation. <em>(1 point)</em>","Describe <strong>two</strong> changes expected in Coho Creek in the first year after clearcutting, and explain the mechanism producing each. <em>(2 points)</em>","Explain why salmon <strong>eggs</strong> specifically are vulnerable to those changes. <em>(1 point)</em>","Suspended sediment rises from a pre-harvest mean of <strong>25 mg/L</strong> to a post-harvest mean of <strong>180 mg/L</strong>. Calculate the percent increase. Show your work. <em>(1 point)</em>","Evaluate the company’s claim that replanting within two years will restore the stream. <em>(1 point)</em>","Propose <strong>one</strong> alternative forestry practice that would reduce the impact, and justify it using the IPM principle of the least disruptive, most targeted intervention. <em>(2 points)</em>"],"rubric":"<p><b>(a) 2 pts —</b> IV: whether the parcel is clearcut (or buffer width, if set up that way). DV must pair a variable with a method: temperature/data logger, turbidity/turbidity meter in NTU, DO/DO probe or Winkler titration, nitrate/colorimetric test, macroinvertebrate index/kick-net counts of mayfly-stonefly-caddisfly larvae, or egg survival/counts in marked redds. No credit for a variable with no method.</p><p><b>(b) 1 pt —</b> The adjacent uncut parcel on the same creek, monitored over the same period with identical methods; or pre-harvest baseline on the same reach. Must be identical except for the harvest.</p><p><b>(c) 2 pts —</b> 1 pt each, change + mechanism: ↑ temperature (canopy loss removes shading); ↑ sediment/turbidity (bare soil erodes, worsened by logging roads); ↑ nitrate (no living roots to take up soil nitrogen); ↑ flashier runoff (lost interception and infiltration); ↓ dissolved oxygen (warmer water holds less); algal blooms (nutrients + sunlight).</p><p><b>(d) 1 pt —</b> Eggs are buried in gravel and cannot move. Settling sediment fills the interstitial spaces, smothering eggs and cutting off oxygenated flow; warmer water simultaneously holds less dissolved oxygen.</p><p><b>(e) 1 pt —</b> (180 − 25) ÷ 25 × 100 = <b>620% increase</b>. “720% of the original” is not the same as a 620% increase.</p><p><b>(f) 1 pt —</b> The claim fails. Seedlings are far too small to restore shading canopy, deep root networks, or large woody debris; recovery takes decades, so sedimentation, temperature, and flow impacts persist. These deferred costs are routinely left out of short-term timber-profit calculations.</p><p><b>(g) 2 pts —</b> 1 pt a specific practice (selective cutting, strip cutting, shelterwood or seed-tree harvest, an uncut riparian buffer, longer rotation, fewer logging roads); 1 pt justification via least-disruptive/most-targeted — take some trees while preserving the canopy shading, root structure, and soil stability that clearcutting destroys wholesale.</p>"}]}
+</script>
+
+<script>
+(function(){
+"use strict";
+var DATA=JSON.parse(document.getElementById("data").textContent);
+var LTR=["A","B","C","D"];
+var KEY="apes-final-v1";
+var NQ=DATA.qs.length;              // 36
+var LAST=NQ+DATA.frqs.length;       // index of the results screen
+var state=load(), idx=state.idx||0, dir=1;
+
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}
+  return {picks:{},flags:{},frq:{},idx:0};
+}
+function save(){try{state.idx=idx;localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function byN(n){for(var i=0;i<NQ;i++)if(DATA.qs[i].n===n)return DATA.qs[i];}
+function esc(s){var d=document.createElement("div");d.innerHTML=s.replace(/<br\s*\/?>/g,"\n");return d.textContent.replace(/\n{3,}/g,"\n\n").trim();}
+
+/* ---------- prompts ---------- */
+function qPrompt(q){
+  return "I'm studying for my AP Environmental Science Semester 1 final and I have no idea how to do this question.\n\n"+
+    q.sec+"\nQ"+q.n+". "+esc(q.stem)+"\n"+
+    q.o.map(function(o,i){return "  "+LTR[i]+") "+esc(o);}).join("\n")+
+    "\n\nTeach me the underlying concept from scratch — don't just tell me the letter. Walk me through how to reason to the answer, tell me what each wrong option is testing and why it's tempting, then check my understanding with a follow-up question before moving on. My notes on this are in the vault at \"AP ENVSCI/"+q.note+".md\".";
+}
+function bulkPrompt(list,label){
+  return "I'm studying for my AP Environmental Science Semester 1 final. Here are the questions I "+label+". Teach me each one — the underlying concept first, then how to reason to the answer, then what the wrong options were testing. Go one at a time and check my understanding before moving to the next.\n\n"+
+    list.map(function(q){
+      return q.sec+"\nQ"+q.n+". "+esc(q.stem)+"\n"+
+        q.o.map(function(o,i){return "  "+LTR[i]+") "+esc(o);}).join("\n")+
+        (state.picks[q.n]!=null?"\n  → I answered "+LTR[state.picks[q.n]]:"\n  → I skipped it")+
+        "\n  → Notes: AP ENVSCI/"+q.note+".md";
+    }).join("\n\n");
+}
+function frqPrompt(f){
+  var mine=(state.frq[f.id]||"").trim();
+  return "Grade my AP Environmental Science free-response answer against the AP rubric. This is "+f.kind.toLowerCase()+", worth 10 points.\n\n"+
+    "=== "+f.title+" ===\n"+esc(f.scenario)+"\n\n"+
+    f.parts.map(function(p,i){return "("+"abcdefg"[i]+") "+esc(p);}).join("\n")+
+    "\n\n=== MY ANSWER ===\n"+(mine||"(I haven't written anything yet — walk me through how to attack this FRQ instead.)")+
+    "\n\nScore it point by point, tell me exactly which points I earned and which I missed and why, quote the specific wording that cost me a point, then show me what a full-credit response would have said for the parts I lost.";
+}
+
+/* ---------- share / copy ---------- */
+var toast=document.getElementById("toast"),tt=null;
+function flash(m){toast.textContent=m;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show");},2600);}
+function send(text,msg){
+  // On iOS the share sheet is the fastest route into the Claude app.
+  if(navigator.share){
+    navigator.share({text:text}).then(function(){},function(err){
+      if(err&&err.name==="AbortError")return;   // user dismissed - not a failure
+      clip(text,msg);
+    });
+    return;
+  }
+  clip(text,msg);
+}
+function clip(text,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){flash(msg);},function(){legacy(text,msg);});
+  } else legacy(text,msg);
+}
+function legacy(text,msg){
+  try{
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;top:-1000px;opacity:0";
+    document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);
+    var ok=document.execCommand("copy");document.body.removeChild(ta);
+    if(ok){flash(msg);return;}
+  }catch(e){}
+  var s=document.getElementById("sheet");
+  document.getElementById("sheet-txt").value=text;
+  s.classList.add("show");
+}
+document.getElementById("sheet-close").onclick=function(){document.getElementById("sheet").classList.remove("show");};
+
+/* ---------- top bar ---------- */
+var track=document.getElementById("track");
+track.innerHTML=DATA.units.map(function(u){
+  var n=u.to-u.from+1;
+  return '<div class="seg" id="sg-'+u.u+'" style="--w:'+n+'"><i></i></div>';
+}).join("");
+
+function bar(){
+  var ans=0,cor=0,fl=0;
+  DATA.qs.forEach(function(q){
+    if(state.picks[q.n]!=null){ans++;if(state.picks[q.n]===q.a)cor++;}
+    if(state.flags[q.n])fl++;
+  });
+  document.getElementById("pos").textContent=idx<NQ?(pad(idx+1)+"/"+NQ):(idx<LAST?"FRQ "+(idx-NQ+1)+"/2":"DONE");
+  document.getElementById("score").textContent=ans?cor+"/"+ans+"  "+Math.round(cor/ans*100)+"%":"";
+  document.getElementById("flagn").textContent=fl?fl+" flagged":"";
+  DATA.units.forEach(function(u){
+    var qs=DATA.qs.filter(function(q){return q.u===u.u;});
+    var a=0,c=0;
+    qs.forEach(function(q){if(state.picks[q.n]!=null){a++;if(state.picks[q.n]===q.a)c++;}});
+    var sg=document.getElementById("sg-"+u.u);
+    sg.querySelector("i").style.setProperty("--f",(a/qs.length*100)+"%");
+    sg.classList.toggle("full",a===qs.length&&c===qs.length);
+  });
+}
+function pad(n){return n<10?"0"+n:""+n;}
+
+/* ---------- render ---------- */
+var stage=document.getElementById("stage");
+function render(){
+  stage.innerHTML="";
+  var card=document.createElement("div");
+  card.className="card"+(dir<0?" back":"");
+  if(idx<NQ)          card.appendChild(qView(DATA.qs[idx]));
+  else if(idx<LAST)   card.appendChild(frqView(DATA.frqs[idx-NQ]));
+  else                card.appendChild(resView());
+  stage.appendChild(card);
+  window.scrollTo(0,0);
+  dock();bar();save();
+}
+
+function qView(q){
+  var w=document.createElement("div");
+  var u=DATA.units.filter(function(x){return x.u===q.u;})[0];
+  w.innerHTML='<p class="eyebrow">'+q.sec+'</p>'+
+    '<p class="unit">Unit '+u.u+' · '+u.t+'</p>'+
+    '<p class="stem">'+q.stem+'</p>'+
+    '<ul class="opts">'+q.o.map(function(o,i){
+      return '<li><button class="opt" data-i="'+i+'"><span class="ltr">'+LTR[i]+'</span><span>'+o+'</span></button></li>';
+    }).join("")+'</ul>'+
+    '<div class="why hidden"><b>'+LTR[q.a]+'.</b> '+q.why+'<span class="src">Your notes: '+q.note+'.md</span></div>';
+
+  var opts=w.querySelectorAll(".opt");
+  function paint(){
+    var p=state.picks[q.n];
+    for(var i=0;i<opts.length;i++){
+      var b=opts[i];b.className="opt";b.disabled=p!=null;
+      if(p==null)continue;
+      if(i===q.a)b.classList.add("right");
+      else if(i===p)b.classList.add("mistake");
+      else b.classList.add("dim");
+    }
+    w.querySelector(".why").classList.toggle("hidden",p==null);
+  }
+  for(var i=0;i<opts.length;i++){
+    opts[i].addEventListener("click",function(){
+      if(state.picks[q.n]!=null)return;
+      state.picks[q.n]=+this.dataset.i;save();paint();bar();
+      if(navigator.vibrate)navigator.vibrate(state.picks[q.n]===q.a?12:[9,45,9]);
+    });
+  }
+  paint();
+  return w;
+}
+
+function frqView(f){
+  var w=document.createElement("div");
+  w.innerHTML='<p class="frq-kind">'+f.kind+'</p>'+
+    '<h2 class="frq-title">'+f.title+'</h2>'+
+    '<button class="disc" data-t="sc">Show the scenario</button>'+
+    '<div class="scenario hidden">'+f.scenario+'</div>'+
+    '<ol class="parts" type="a">'+f.parts.map(function(p){return "<li>"+p+"</li>";}).join("")+'</ol>'+
+    '<textarea placeholder="Write your response. It saves as you type."></textarea>'+
+    '<button class="btn solid" data-t="grade">Grade this with Claude</button>'+
+    '<button class="btn" data-t="rub">Show scoring rubric</button>'+
+    '<div class="rubric hidden">'+f.rubric+'</div>';
+
+  var ta=w.querySelector("textarea");
+  ta.value=state.frq[f.id]||"";
+  ta.addEventListener("input",function(){state.frq[f.id]=ta.value;save();});
+
+  w.querySelector('[data-t="sc"]').onclick=function(){
+    var el=w.querySelector(".scenario"),h=el.classList.toggle("hidden");
+    this.textContent=h?"Show the scenario":"Hide the scenario";
+  };
+  w.querySelector('[data-t="rub"]').onclick=function(){
+    var el=w.querySelector(".rubric"),h=el.classList.toggle("hidden");
+    this.textContent=h?"Show scoring rubric":"Hide scoring rubric";
+  };
+  w.querySelector('[data-t="grade"]').onclick=function(){
+    send(frqPrompt(f),"Copied — paste it to Claude");
+  };
+  return w;
+}
+
+function resView(){
+  var w=document.createElement("div");
+  var ans=0,cor=0;
+  DATA.qs.forEach(function(q){if(state.picks[q.n]!=null){ans++;if(state.picks[q.n]===q.a)cor++;}});
+  var pct=ans?Math.round(cor/ans*100):0;
+  var rows=DATA.units.map(function(u){
+    var qs=DATA.qs.filter(function(q){return q.u===u.u;});
+    var a=0,c=0;
+    qs.forEach(function(q){if(state.picks[q.n]!=null){a++;if(state.picks[q.n]===q.a)c++;}});
+    // Score the questions actually attempted, and say separately how many are
+    // left — otherwise a barely-started unit reads as a perfect one.
+    var p=a?Math.round(c/a*100):null;
+    var cls=p==null?"none":(p>=80?"ok":(p>=70?"mid":"bad"));
+    var left=qs.length-a;
+    return '<div class="urow"><span class="nm">Unit '+u.u+' — '+u.t+
+        (left?'<em>'+left+' of '+qs.length+' still to do</em>':'')+'</span>'+
+      '<span class="vl">'+(a?c+'/'+a:'—')+'</span>'+
+      '<span class="pill '+cls+'">'+(p==null?"—":p+"%")+'</span></div>';
+  }).join("");
+  w.innerHTML='<p class="eyebrow">Part I complete</p>'+
+    '<div class="big">'+pct+'<small>%</small></div>'+
+    '<div class="rlabel">'+cor+' of '+ans+' answered correctly</div>'+
+    rows+
+    '<button class="btn ember" data-t="flag">Teach me everything I flagged</button>'+
+    '<button class="btn ember" data-t="wrong">Teach me everything I got wrong</button>'+
+    '<button class="btn" data-t="reset">Start over</button>';
+
+  w.querySelector('[data-t="flag"]').onclick=function(){
+    var l=DATA.qs.filter(function(q){return state.flags[q.n];});
+    if(!l.length){flash("Nothing flagged yet");return;}
+    send(bulkPrompt(l,"flagged because I had no idea"),"Copied "+l.length+" question"+(l.length>1?"s":""));
+  };
+  w.querySelector('[data-t="wrong"]').onclick=function(){
+    var l=DATA.qs.filter(function(q){return state.picks[q.n]!=null&&state.picks[q.n]!==q.a;});
+    if(!l.length){flash("Nothing wrong yet");return;}
+    send(bulkPrompt(l,"got wrong"),"Copied "+l.length+" question"+(l.length>1?"s":""));
+  };
+  w.querySelector('[data-t="reset"]').onclick=function(){
+    state={picks:{},flags:{},frq:{},idx:0};idx=0;dir=1;save();render();
+  };
+  return w;
+}
+
+/* ---------- dock ---------- */
+var teachBtn=document.getElementById("teach");
+function dock(){
+  document.getElementById("prev").disabled=idx===0;
+  document.getElementById("next").disabled=idx===LAST;
+  if(idx<NQ){
+    var q=DATA.qs[idx];
+    teachBtn.style.display="";
+    teachBtn.classList.toggle("on",!!state.flags[q.n]);
+    teachBtn.textContent=state.flags[q.n]?"Flagged — send it again":"I have no idea — teach me this";
+  } else teachBtn.style.display="none";
+}
+teachBtn.onclick=function(){
+  if(idx>=NQ)return;
+  var q=DATA.qs[idx];
+  state.flags[q.n]=!state.flags[q.n];save();dock();bar();
+  if(state.flags[q.n])send(qPrompt(q),"Copied Q"+q.n+" — paste it to Claude");
+  else flash("Q"+q.n+" unflagged");
+};
+function go(d){
+  var n=idx+d;
+  if(n<0||n>LAST)return;
+  idx=n;dir=d;render();
+}
+document.getElementById("prev").onclick=function(){go(-1);};
+document.getElementById("next").onclick=function(){go(1);};
+
+/* ---------- swipe ---------- */
+var sx=0,sy=0,tracking=false;
+stage.addEventListener("touchstart",function(e){
+  if(e.touches.length!==1)return;
+  var t=e.target;
+  if(t.closest("textarea")||t.closest(".opt"))return;
+  sx=e.touches[0].clientX;sy=e.touches[0].clientY;tracking=true;
+},{passive:true});
+stage.addEventListener("touchend",function(e){
+  if(!tracking)return;tracking=false;
+  var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)<58||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  go(dx<0?1:-1);
+},{passive:true});
+
+document.addEventListener("keydown",function(e){
+  if(e.target.tagName==="TEXTAREA")return;
+  if(e.key==="ArrowRight")go(1);
+  if(e.key==="ArrowLeft")go(-1);
+});
+
+if(idx>LAST||idx<0)idx=0;
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>

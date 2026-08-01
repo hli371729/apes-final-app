@@ -1,0 +1,57 @@
+# APES Final — installable practice test
+
+AP Environmental Science Semester 1 final practice, built as a phone app: 36 multiple-choice
+questions (two per course section), 2 free-response questions, and a "teach me this" handoff
+that sends the question straight to Claude.
+
+Questions are generated from the lesson notes in the UCSCOUT Obsidian vault
+(`~/Desktop/UCSCOUT/AP ENVSCI/`). The same set exists as a document at
+`Semester 1 Final Practice Test.md` in that vault.
+
+## Installing on iPhone
+
+The app must be served over **HTTPS** — service workers (and therefore offline use) are
+disabled on plain HTTP, with localhost the only exception.
+
+1. Open the hosted URL in **Safari** (not Chrome — only Safari can install to the Home Screen).
+2. Tap the **Share** button.
+3. Scroll down and tap **Add to Home Screen**.
+4. Tap **Add**.
+
+It then launches full-screen with no browser chrome, and works with no signal.
+
+## How "teach me this" works
+
+Tapping it flags the question and opens the iOS share sheet with a prepared prompt — pick the
+Claude app and send. The prompt contains the question, all four options, the section it came
+from, and a pointer to the relevant note in the vault, plus an instruction not to simply reveal
+the answer. On the results screen there are bulk versions for everything flagged and everything
+missed. If the share sheet is unavailable the app copies to the clipboard instead, and falls
+back to a panel you can copy from by hand.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | The whole app — markup, styles, logic, and the question data |
+| `manifest.webmanifest` | Name, icons, standalone display mode |
+| `sw.js` | Service worker; precaches the shell for offline use |
+| `icons/` | 192px and 512px PWA icons, 180px Apple touch icon |
+
+Progress, flags, and FRQ drafts are stored in `localStorage` under `apes-final-v1`, so the app
+reopens on the question you left off at.
+
+## Updating the questions
+
+`index.html` carries the question set inline, in the `<script type="application/json" id="data">`
+block. After changing it, **bump `CACHE` in `sw.js`** (e.g. `apes-final-v2`) — otherwise installed
+copies keep serving the old cached version and will not see the update.
+
+## Local preview
+
+```bash
+python3 -m http.server 4322 --directory ~/apes-final-app
+```
+
+Then open `http://localhost:4322`. Service workers are permitted on localhost, so offline
+behaviour can be tested there too.
