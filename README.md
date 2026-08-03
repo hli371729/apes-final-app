@@ -29,10 +29,26 @@ Three independent sets, switchable from the sheet behind the question counter:
 | **Core 36** | 36 MCQ + 2 FRQ | 2 per course section |
 | **Superset A** | 72 MCQ + 2 FRQ | 4 per course section — whole semester |
 | **Superset B** | 72 MCQ + 2 FRQ | 4 per course section — whole semester |
+| **Course Quizzes** | 21 MCQ | Real UC Scout items, Sections 12–13 and 16–18 |
 
-All three cover Sections 1–18 and Units 1–5. No question is repeated between sets. Each set
-keeps its own answers, flags, FRQ drafts, and position, so switching never loses progress, and
-**Reset** only clears the set you are currently in.
+The three generated sets cover Sections 1–18 and Units 1–5, and no question is repeated
+between them. Each set keeps its own answers, flags, FRQ drafts, and position, so switching
+never loses progress, and **Reset** only clears the set you are currently in.
+
+### About the Course Quizzes set
+
+These are transcribed from the student's own graded UC Scout attempts, so they are the real
+exam items rather than generated ones. Two consequences:
+
+- **Options run to five (A–E)**, and the original option order is preserved rather than
+  shuffled — one item refers to its choices by table row letter.
+- **The answer key is inferred.** Canvas hides it, but every quiz transcribed here was scored
+  100%, so the student's selected radio is the correct answer. Only perfect-score quizzes were
+  used, for exactly that reason.
+
+The set is deliberately partial: it covers only the quizzes whose answer options were legible
+in the source screenshots. Sections 10, 11, 14, 15 and the Unit 4 / Unit 5 tests are not yet
+included.
 
 ## Getting around
 
