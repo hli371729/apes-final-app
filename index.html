@@ -67,11 +67,17 @@ body{
 }
 .bar-row{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
 #pos{
-  background:none;border:1px solid var(--rule);border-radius:7px;padding:5px 9px;
+  background:var(--surface);border:1.5px solid var(--accent);border-radius:7px;padding:6px 10px;
   font:inherit;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;
 }
 #pos:active{background:var(--surface-2)}
-#pos::after{content:" \25BE";color:var(--faint)}
+#pos::after{content:" \25BE";color:var(--accent)}
+/* pulses until the set picker has been opened once */
+#pos.hint{animation:nudge 1.6s ease-in-out 3}
+@keyframes nudge{
+  0%,100%{box-shadow:0 0 0 0 transparent}
+  50%{box-shadow:0 0 0 4px var(--accent-soft)}
+}
 .bar-row .sc{margin-left:auto;color:var(--accent)}
 .bar-row .fl{color:var(--ember)}
 .track{display:flex;gap:2px;margin-top:8px}
@@ -416,11 +422,12 @@ function bar(){
     if(state.picks[q.n]!=null){ans++;if(state.picks[q.n]===q.a)cor++;}
     if(state.flags[q.n])fl++;
   });
-  // Supersets carry their letter so you can tell A from B at a glance.
-  var tag=SET.id==="core"?"":SET.name.replace("Superset ","")+" · ";
+  // The button always names the active set, so it reads as the set control
+  // rather than as a plain page counter.
+  var short=SET.id==="core"?"Core":"Set "+SET.name.replace("Superset ","");
   document.getElementById("pos").textContent=
-    tag+(idx<NQ?(pad(idx+1)+"/"+NQ)
-        :(idx<LAST?"FRQ "+(idx-NQ+1)+"/"+SET.frqs.length:"DONE"));
+    short+" · "+(idx<NQ?(pad(idx+1)+"/"+NQ)
+        :(idx<LAST?"FRQ "+(idx-NQ+1)+"/"+SET.frqs.length:"done"));
   document.getElementById("score").textContent=ans?cor+"/"+ans+"  "+Math.round(cor/ans*100)+"%":"";
   document.getElementById("flagn").textContent=fl?fl+" flagged":"";
   DATA.units.forEach(function(u){
@@ -543,6 +550,7 @@ function resView(){
     rows+
     '<button class="btn ember" data-t="flag">Teach me everything I flagged</button>'+
     '<button class="btn ember" data-t="wrong">Teach me everything I got wrong</button>'+
+    '<button class="btn" data-t="switch">Switch question set</button>'+
     '<button class="btn" data-t="reset">Start over</button>';
 
   w.querySelector('[data-t="flag"]').onclick=function(){
@@ -555,8 +563,16 @@ function resView(){
     if(!l.length){flash("Nothing wrong yet");return;}
     send(bulkPrompt(l,"got wrong"),"Copied "+l.length+" question"+(l.length>1?"s":""));
   };
+  w.querySelector('[data-t="switch"]').onclick=function(){
+    store.seenSets=true;save();
+    document.getElementById("pos").classList.remove("hint");
+    openJump();
+  };
   w.querySelector('[data-t="reset"]').onclick=function(){
-    state={picks:{},flags:{},frq:{},idx:0};idx=0;dir=1;save();render();
+    // must replace the object inside store, not just rebind the local -
+    // otherwise save() writes the old answers straight back out
+    store.sets[SET.id]=blank();state=store.sets[SET.id];
+    idx=0;dir=1;save();render();
   };
   return w;
 }
@@ -653,7 +669,22 @@ function disarm(){
   resetBtn.textContent="Reset "+SET.name;
   resetBtn.classList.add("danger");
 }
-document.getElementById("pos").onclick=openJump;
+document.getElementById("pos").onclick=function(){
+  store.seenSets=true;save();
+  this.classList.remove("hint");
+  openJump();
+};
+
+// One-time nudge: the set picker lives behind the counter, which is not
+// obvious on its own.
+function hintSets(){
+  if(store.seenSets)return;
+  var b=document.getElementById("pos");
+  b.classList.add("hint");
+  setTimeout(function(){
+    if(!store.seenSets)flash("Tap “"+(SET.id==="core"?"Core":"Set")+"” up top to switch question sets");
+  },900);
+}
 document.getElementById("jump-close").onclick=closeJump;
 jumpEl.addEventListener("click",function(e){
   if(e.target===jumpEl){closeJump();return;}
@@ -701,6 +732,7 @@ window.addEventListener("orientationchange",fitDock);
 useSet(store.cur||"core");
 render();
 fitDock();
+hintSets();
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
