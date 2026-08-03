@@ -1,6 +1,6 @@
 // Cache-first app shell so the test works with no signal.
 // Bump CACHE when the question set or UI changes.
-const CACHE = "apes-final-v7";
+const CACHE = "apes-final-v8";
 const SHELL = [
   "./",
   "./index.html",

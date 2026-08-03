@@ -29,7 +29,7 @@ Three independent sets, switchable from the sheet behind the question counter:
 | **Core 36** | 36 MCQ + 2 FRQ | 2 per course section |
 | **Superset A** | 72 MCQ + 2 FRQ | 4 per course section — whole semester |
 | **Superset B** | 72 MCQ + 2 FRQ | 4 per course section — whole semester |
-| **Course Quizzes** | 46 MCQ | Real UC Scout items — all nine Sections 10–18 |
+| **Course Quizzes** | 66 MCQ | Real UC Scout items — Sections 10–18 + Unit 4 Test |
 
 The three generated sets cover Sections 1–18 and Units 1–5, and no question is repeated
 between them. Each set keeps its own answers, flags, FRQ drafts, and position, so switching
