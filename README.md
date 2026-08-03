@@ -20,6 +20,20 @@ disabled on plain HTTP, with localhost the only exception.
 
 It then launches full-screen with no browser chrome, and works with no signal.
 
+## Question sets
+
+Three independent sets, switchable from the sheet behind the question counter:
+
+| Set | Questions | Coverage |
+|---|---|---|
+| **Core 36** | 36 MCQ + 2 FRQ | 2 per course section |
+| **Superset A** | 72 MCQ + 2 FRQ | 4 per course section — whole semester |
+| **Superset B** | 72 MCQ + 2 FRQ | 4 per course section — whole semester |
+
+All three cover Sections 1–18 and Units 1–5. No question is repeated between sets. Each set
+keeps its own answers, flags, FRQ drafts, and position, so switching never loses progress, and
+**Reset** only clears the set you are currently in.
+
 ## Getting around
 
 Swipe left or right anywhere on the card, or use the arrows in the bottom bar. Tap the
@@ -33,12 +47,11 @@ unlocks it again.
 
 ## How "teach me this" works
 
-Tapping it flags the question and opens the iOS share sheet with a prepared prompt — pick the
-Claude app and send. The prompt contains the question, all four options, the section it came
-from, and a pointer to the relevant note in the vault, plus an instruction not to simply reveal
-the answer. On the results screen there are bulk versions for everything flagged and everything
-missed. If the share sheet is unavailable the app copies to the clipboard instead, and falls
-back to a panel you can copy from by hand.
+Tapping it flags the question and **copies a prepared prompt to the clipboard** — paste it into
+Claude. The prompt contains the question, all four options, the section it came from, and a
+pointer to the relevant note in the vault, plus an instruction not to simply reveal the answer.
+On the results screen there are bulk versions for everything flagged and everything missed. If
+the browser blocks the copy, the app falls back to a panel you can copy from by hand.
 
 ## Files
 
