@@ -1,6 +1,6 @@
 // Cache-first app shell so the test works with no signal.
 // Bump CACHE when the question set or UI changes.
-const CACHE = "apes-final-v8";
+const CACHE = "apes-final-v9";
 const SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,17 @@ const SHELL = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./img/atmo-altitude.png",
+  "./img/atmo-layers.png",
+  "./img/atmo-profile.png",
+  "./img/circulation.png",
+  "./img/ipm-graph.png",
+  "./img/latitudes.png",
+  "./img/percolation.png",
+  "./img/plates.png",
+  "./img/rain-shadow.png",
+  "./img/solstice-tilt.png",
+  "./img/worldmap.png",
 ];
 
 self.addEventListener("install", e => {
