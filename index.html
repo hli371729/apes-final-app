@@ -84,6 +84,7 @@ body{
 .seg{flex:var(--w,1);height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
 .seg i{display:block;height:100%;width:var(--f,0%);background:var(--accent);transition:width .35s cubic-bezier(.2,.7,.3,1)}
 .seg.full i{background:var(--correct)}
+.seg.empty{background:transparent;box-shadow:inset 0 0 0 1px var(--rule);opacity:.55}
 
 /* ---------- stage ---------- */
 .stage{padding:var(--top) 0 var(--bot);min-height:100%}
@@ -231,6 +232,14 @@ textarea:focus{outline:none;border-color:var(--accent)}
 .sheet-in textarea{min-height:38vh;font-family:var(--mono);font-size:12.5px}
 
 /* set switcher inside the jump sheet */
+.sheet-in{position:relative}
+.sheet-x{
+  position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;
+  border:1px solid var(--rule);background:var(--surface);color:var(--muted);
+  font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;
+}
+.sheet-x:active{background:var(--surface-2)}
+.sheet-x:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sets{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
 .setb{
   display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
@@ -303,6 +312,7 @@ textarea:focus{outline:none;border-color:var(--accent)}
 
 <div id="jump" role="dialog" aria-modal="true" aria-label="Jump to question">
   <div class="sheet-in">
+    <button class="sheet-x" id="jump-x" aria-label="Close">&#215;</button>
     <h3>Question set</h3>
     <div class="sets" id="sets"></div>
     <h3 class="sub-h">Jump to a question</h3>
@@ -429,9 +439,11 @@ function setUnits(){
   return DATA.units.filter(function(u){return unitQs(u.u).length>0;});
 }
 function buildTrack(){
-  // segment widths track how many questions each unit holds in THIS set
-  track.innerHTML=setUnits().map(function(u){
-    return '<div class="seg" id="sg-'+u.u+'" style="--w:'+unitQs(u.u).length+'"><i></i></div>';
+  // width tracks how many questions each unit holds in THIS set; units the set
+  // does not cover stay as thin placeholders so the strip keeps its shape
+  track.innerHTML=DATA.units.map(function(u){
+    var n=unitQs(u.u).length;
+    return '<div class="seg'+(n?"":" empty")+'" id="sg-'+u.u+'" style="--w:'+(n||3)+'"><i></i></div>';
   }).join("");
 }
 
@@ -715,6 +727,7 @@ function hintSets(){
   },900);
 }
 document.getElementById("jump-close").onclick=closeJump;
+document.getElementById("jump-x").onclick=closeJump;
 jumpEl.addEventListener("click",function(e){
   if(e.target===jumpEl){closeJump();return;}
   var sb=e.target.closest("[data-set]");
